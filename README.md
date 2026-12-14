@@ -90,6 +90,6 @@ flowchart TD
 
 Em execução, o fluxo chama o Google Gemini para transcrever áudio, ler comprovante e conduzir os agentes de classificação, registro, consulta e correção. Os prompts estão no JSON.
 
-O export não separa o que foi escrito à mão do que teve apoio de um modelo na montagem do fluxo. Essa divisão fica com o autor.
+O export não separa o que foi escrito à mão do que teve apoio de um modelo na montagem do fluxo.
 
 `sql/schema.sql` não saiu do banco: foi reconstruído das tabelas, colunas e views citadas nos nós. A retirada dos identificadores de credencial e da instância n8n, neste repositório, foi feita com apoio de IA.
