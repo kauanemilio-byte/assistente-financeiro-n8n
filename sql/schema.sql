@@ -5,7 +5,7 @@
 -- O que o fluxo realmente lê ou grava está comentado como "observado".
 -- RLS, trigger, tabela de orçamento e colunas sem fieldId são sugestão.
 -- O texto original pedia RLS com auth.uid() = usuario_id e um trigger de
--- gastos fixos, sem trazer o SQL. Conferir com o banco real antes de rodar.
+-- gastos fixos, sem trazer o SQL.
 -- Feito para um banco vazio. Não apaga dados.
 -- =============================================================================
 
