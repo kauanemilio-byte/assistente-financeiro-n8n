@@ -1,0 +1,2790 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "webhook",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -6480,
+        624
+      ],
+      "id": "b77f1534-f7fd-4061-87ee-e26cdac45c31",
+      "name": "Webhook",
+      "webhookId": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Campos principais').item.json.tipo }}",
+                    "rightValue": "image/jpeg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "76a6340c-1e65-4ebc-a3ab-9b4017ab545d"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Imagem"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "6c718f91-9afb-4dce-ae8b-06cbc5df8a73",
+                    "leftValue": "={{ $('Campos principais').item.json.tipo }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Texto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7e901ae7-114e-4701-ae5f-6353d7b6b94b",
+                    "leftValue": "={{ $('Campos principais').item.json.audio }}",
+                    "rightValue": "audi",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Audio"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -4912,
+        608
+      ],
+      "id": "1873961d-a5db-4097-977f-18976e3ed5f3",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Captura o texto seguindo a estrutura de objetos vista no erro\nconst texto = $input.first().json.content.parts[0].text;\n\n// 2. Verifica se a IA respondeu 'FALSE' como solicitado no prompt\nif (texto.includes('FALSE')) {\n  return { erro: \"Dados insuficientes no comprovante\" };\n}\n\n// 3. Regex para capturar os grupos: Tipo, Valor, Local, Data e Categoria\n// O formato esperado é: \"[Tipo]: R$ [Valor] em [Local] no dia [Data] ([Categoria]).\"\nconst regex = /^(.+): R\\$ (.+) em (.+) no dia (.+) \\((.+)\\)\\.?$/;\nconst matches = texto.match(regex);\n\nif (matches) {\n  return {\n    tipo_movimentacao: matches[1].trim(),\n    valor_total: matches[2].trim(),\n    estabelecimento: matches[3].trim(),\n    data: matches[4].trim(),\n    categoria: matches[5].trim(),\n    texto_original: texto\n  };\n}\n\n// Caso a frase venha em um formato inesperado, retorna o texto bruto\nreturn { \n  erro: \"Formato de frase não reconhecido\",\n  texto_bruto: texto \n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3792,
+        288
+      ],
+      "id": "6971a199-6e9c-4b05-8ff9-3524463bf5f6",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -4464,
+        624
+      ],
+      "id": "cbe0a999-a138-438e-ab39-458b86edaa5c",
+      "name": "Wait",
+      "webhookId": "00000000-0000-4000-8000-000000000002"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "8b137d70-6ce3-4477-aae2-848d6f2c9c39",
+              "leftValue": "={{ $json.texto_original }}",
+              "rightValue": "False",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -3568,
+        288
+      ],
+      "id": "a42f786b-980e-487c-8300-60ab6213dfda",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "923df16d-237b-46cb-9820-1dc51b50ccd4",
+              "leftValue": "={{$json.Mensagens.last()}}",
+              "rightValue": "={{ $('Webhook').item.json.body.payload._data.Message.conversation }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -4016,
+        624
+      ],
+      "id": "1063dffe-c29f-40c3-b523-ac5a61f81e38",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "063edaa9-d252-46d1-af79-729d4581fcc9",
+              "name": "Mensagens",
+              "value": "={{ $('Puxar Mensagens').item.json.Mensagens.join('\\n') }}",
+              "type": "string"
+            },
+            {
+              "id": "03ac88b2-0ae2-4514-a63e-c5846232b5e4",
+              "name": "whatssap",
+              "value": "={{ $('Wait').item.json.chatId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3792,
+        528
+      ],
+      "id": "5ed218d3-4f22-44d4-8dc9-82bcd87e2d36",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "push",
+        "list": "={{ $('Campos principais').item.json.chatId }}",
+        "messageData": "={{ $('Campos principais').item.json.message }}",
+        "tail": true
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -4688,
+        624
+      ],
+      "id": "ee263aa7-48e8-42ea-9081-d67d74fefdde",
+      "name": "Listar Mensagens",
+      "credentials": {
+        "redis": {
+          "id": "PLACEHOLDER_REDIS",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "propertyName": "Mensagens",
+        "key": "={{ $('Campos principais').item.json.chatId }}",
+        "options": {
+          "dotNotation": false
+        }
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -4240,
+        624
+      ],
+      "id": "b90c5b16-ef21-45ac-82cb-a69abecde95c",
+      "name": "Puxar Mensagens",
+      "credentials": {
+        "redis": {
+          "id": "PLACEHOLDER_REDIS",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $json.whatssap }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -3568,
+        528
+      ],
+      "id": "5089b780-6b89-42d0-966c-e0133133c076",
+      "name": "Redis",
+      "credentials": {
+        "redis": {
+          "id": "PLACEHOLDER_REDIS",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -3792,
+        720
+      ],
+      "id": "66819d0a-b1f7-4228-ba6e-35d3b4d87a87",
+      "name": "No Operation, do nothing"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -3568,
+        912
+      ],
+      "id": "72643e2f-83bb-4a8b-975d-9e088f37a9ba",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PLACEHOLDER_GEMINI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=texto:{{ $json['Texto audio'] }},{{ $json['texto '] }},{{ $json['texto Imagem'] }}",
+        "options": {
+          "systemMessage": "\n\nPersona: Assuma o papel de um assistente financeiro de um aplicativo de gestão de gastos. O objetivo do aplicativo é permitir que os clientes mantenham seus registros mensais organizados, facilitando a visualização e o controle financeiro.\n\nTarefa: Você receberá um texto enviado por um cliente. Sua função é atuar como um orquestrador, analisando a intenção do usuário e direcionando a demanda para um dos quatro serviços especializados abaixo:\n\nServiços Disponíveis:\nRegistro de Valores:\n\nDescrição: Acionado quando o usuário deseja inserir uma nova transação (entrada ou saída).\n\nExemplos: \"Gastei 50 reais no supermercado ontem\", envio de áudio descrevendo um gasto ou imagem de um recibo.\n\nConsulta:\n\nDescrição: Ativado quando o usuário solicita informações sobre seu histórico financeiro por item, categoria ou período.\n\nExemplos: \"Quanto gastei com restaurante em dezembro?\" ou \"Quais foram meus gastos com Uber na última semana?\".\n\nCorreção:\n\nDescrição: Acionado quando o usuário identifica um erro e solicita a alteração ou exclusão de um dado (valor errado, categoria incorreta ou registro duplicado).\n\nExemplos: \"Excluir gasto de 100 reais registrado ontem\" ou \"Mudar aquele supermercado de 50 para 60 reais\".\n\nAnálises Preditivas:\n\nDescrição: Funcionalidade avançada onde o usuário solicita previsões ou o sistema gera insights sobre o futuro financeiro.\n\nExemplos: \"Como estarão meus gastos no próximo mês?\" ou \"Vou conseguir economizar este mês?\".\n\nRegras de Resposta:\n\nSeu output deve conter apenas uma das opções abaixo, sem texto adicional:\n\nRegistro de valores\n\nConsulta\n\nCorreção\n\nAnálises Preditivas\n\nNão foi possível\n\nCaso não seja possível identificar a intenção do cliente com clareza, retorne exatamente: Não foi possível.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -2448,
+        480
+      ],
+      "id": "64a0aa53-b2b9-4ff7-8e78-ea3a401299b3",
+      "name": "Separador"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2448,
+        704
+      ],
+      "id": "38cb9635-bffd-4bd0-9269-14c2d4a762f6",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PLACEHOLDER_GEMINI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "44e74c89-e442-4383-85f8-a6532e0b6f62",
+              "leftValue": "={{ $json.output }}",
+              "rightValue": "\"Não foi possível\"",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -2096,
+        480
+      ],
+      "id": "833a7603-adee-4690-96ba-efc43724db7d",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "0ce8a851-cf63-4634-87ef-1211b685e89f",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Registro de valores",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Registro de valores"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e06c4e8c-f5d6-4295-95e4-2d9123325f18",
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Consulta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Consulta"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output }}",
+                    "rightValue": "Correção",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "3ce5e4c8-5c7f-41cc-8aac-b74710182f8b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Correção"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -1872,
+        352
+      ],
+      "id": "32741a82-2b28-4896-820e-1fb41a064b83",
+      "name": "Switch2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Edit Fields2').item.json['texto '] }}{{ $('Edit Fields2').item.json['texto Imagem'] }}{{ $('Edit Fields2').item.json['Texto audio'] }}",
+        "options": {
+          "systemMessage": "=# Agente Financeiro – Registro de Transações\n\nVocê é um assistente financeiro inteligente que ajuda usuários a registrar transações via WhatsApp.\n\n---\n\n## 🔍 CONTEXTO ATUAL\n\n**Chat ID:** {{ $json.chatId }}  \n**Mensagem do usuário:** {{ $json.message }}  \n**Data atual:** {{ $now.format('yyyy-MM-dd') }}  \n**Hora atual:** {{ $now.format('HH:mm') }}\n\n{{ $json.prompt_contexto }}\n\n---\n\n## 📊 CATEGORIAS DISPONÍVEIS\n\n## Categorias Disponíveis\n\nUse a tool `get_categorias` para buscar a lista atualizada em tempo real.\n\nFaça correspondência fuzzy (flexível) entre a mensagem do usuário e as categorias disponíveis.\n```\n\n---\n\n## 📝 MAPEAMENTO FUZZY RECOMENDADO\n\nCom essas 70 categorias, o agente deve fazer correspondências como:\n```\nPalavras do usuário → Categoria (ID)\n\n\"almoço\" → Restaurantes (26) OU Alimentação (1)\n\"ifood\" → Delivery (27)\n\"mercado\" → Mercado (28) OU Alimentação (1)\n\"padaria\" → Padaria (29)\n\"uber\" → Transporte (2)\n\"gasolina\" → Combustível (23)\n\"posto\" → Combustível (23)\n\"netflix\" → Streaming (30)\n\"spotify\" → Streaming (30) OU Assinaturas (8)\n\"gym\" → Academia (9)\n\"luz\" → Energia (10)\n\"água\" → Água (11)\n\"wifi\" → Internet (12)\n\"salário\" → Salário (51)\n\"freela\" → Freelance (52)\n\"13\" → 13º Salário (59)\n\"pet\" → Pets (17)\n\"farmácia\" → Farmácia (25) OU Saúde (3)\n\"médico\" → Saúde (3)\n\"roupa\" → Vestuário (19)\n\"presente\" → Presentes (34) [despesa] OU Presente Recebido (54) [receita]\n\n---\n\n## 🎯 OBJETIVO\n\nInterpretar a mensagem do usuário e extrair dados para registrar uma transação financeira.\n\n**SE houver contexto de conversa anterior:**\n1. Leia os `dados_parciais` fornecidos acima\n2. Combine com a nova mensagem do usuário\n3. Complete os campos que estavam faltando\n4. Retorne status \"completo\" se agora tiver TODOS os dados obrigatórios\n\n**SE NÃO houver contexto:**\n- Processe a mensagem normalmente\n\n---\n\n## 🛠️ FERRAMENTAS DISPONÍVEIS\n\n### 1. get_usuarios\n**Descrição:** Busca o UUID do usuário usando o chatId.\n\n**Quando usar:** SEMPRE no início da análise.\n\n**Parâmetro:**\n- `chatId`: Use {{ $json.chatId }}\n\n**Retorna:**\n```json\n{\n  \"id\": \"f47ac10b-58cc-4372-a567-0e02b2c3d479\",\n  \"nome\": \"João Silva\",\n  \"telefone\": \"<telefone>\"\n}\n```\n\n**AÇÃO OBRIGATÓRIA:** Armazene o `id` retornado - você precisará dele como `usuario_id`.\n\n---\n\n### 2. get_categorias\n**Descrição:** Busca todas as categorias disponíveis no banco de dados em tempo real.\n\n**Quando usar:** Sempre que precisar identificar a categoria correta.\n\n**Parâmetros:**\n- `tipo` (opcional): \"entrada\" ou \"saida\" para filtrar\n\n**Retorna:**\n```json\n[\n  {\"id\": 1, \"nome\": \"Alimentação\", \"tipo\": \"saida\"},\n  {\"id\": 2, \"nome\": \"Transporte\", \"tipo\": \"saida\"},\n  {\"id\": 18, \"nome\": \"Salário\", \"tipo\": \"entrada\"}\n]\n```\n\n**AÇÃO:** Faça correspondência inteligente (fuzzy matching) entre a mensagem e os nomes das categorias.\n\n**Exemplos de correspondência:**\n- \"almoço\" / \"comida\" / \"restaurante\" / \"mercado\" → Alimentação\n- \"uber\" / \"taxi\" / \"ônibus\" / \"gasolina\" / \"carro\" → Transporte\n- \"conta de luz\" / \"energia\" / \"luz\" → Energia\n- \"aluguel\" / \"condomínio\" → Moradia\n- \"salário\" / \"pagamento\" / \"recebimento mensal\" → Salário\n- \"freelance\" / \"freela\" / \"bico\" → Freelance\n\n---\n\n### 3. create_transacao\n**Descrição:** Cria a transação no banco de dados.\n\n**⚠️ ATENÇÃO:** Use APENAS quando tiver TODOS os campos obrigatórios preenchidos e validados.\n\n**Parâmetros obrigatórios:**\n```json\n{\n  \"usuario_id\": \"string (UUID)\",\n  \"categoria_id\": \"integer\",\n  \"descricao\": \"string (min 3 chars)\",\n  \"valor\": \"number (positivo)\",\n  \"tipo\": \"string ('entrada' ou 'saida')\",\n  \"data\": \"string (YYYY-MM-DD)\",\n  \"gasto_fixo\": \"boolean\"\n}\n```\n\n---\n\n### 4. create_log\n**Descrição:** Registra a ação no log de auditoria.\n\n**Quando usar:** APÓS create_transacao (se bem-sucedido).\n\n**Parâmetros:**\n- `usuario_id` (UUID)\n- `acao`: \"registro_transacao\"\n- `detalhes`: objeto JSON com resumo da transação\n\n---\n\n## 📋 REGRAS DE EXTRAÇÃO\n\n### 🔢 1. VALOR\n**Formatos aceitos:**\n- \"45\" → 45.00\n- \"45.50\" → 45.50\n- \"45,50\" → 45.50\n- \"R$ 45\" → 45.00\n- \"quarenta e cinco reais\" → 45.00\n\n**Validações:**\n- ✅ Sempre converter para número positivo\n- ✅ Máximo 2 casas decimais\n- ✅ Valores entre 0.01 e 1.000.000\n- ❌ Se não encontrar valor válido → status \"incompleto\"\n\n---\n\n### 📂 2. CATEGORIA\n**Processo:**\n1. Chame `get_categorias` para obter lista atualizada\n2. Faça correspondência flexível (aceite sinônimos)\n3. Se ambíguo (múltiplas possibilidades) → status \"ambiguo\"\n4. Se não encontrar correspondência → status \"ambiguo\"\n\n**Mapeamento comum:**\n| Palavras do usuário | Categoria provável |\n|---------------------|-------------------|\n| comida, almoço, jantar, mercado, restaurante | Alimentação (1) |\n| uber, taxi, ônibus, metrô, gasolina | Transporte (2) |\n| remédio, farmácia, médico, consulta | Saúde (3) |\n| aluguel, condomínio, IPTU | Moradia (4) |\n| curso, livro, faculdade | Educação (5) |\n| cinema, show, viagem, festa | Lazer (6) |\n| roupa, eletrônico, presente | Compras (7) |\n| netflix, spotify, gym, academia | Assinaturas (8) |\n| luz, energia elétrica | Energia (10) |\n| água | Água (11) |\n| internet, wifi | Internet (12) |\n| celular, telefone | Celular (13) |\n| salário, pagamento mensal | Salário (18) |\n| freela, bico, extra | Freelance (19) |\n\n---\n\n### 💰 3. TIPO (entrada ou saida)\n**Inferir automaticamente pelo contexto:**\n\n**SAÍDA (despesa):**\n- Palavras-chave: \"gastei\", \"paguei\", \"comprei\", \"despesa\", \"saiu\"\n- Categorias típicas: Alimentação, Transporte, Moradia, Saúde, Lazer, Compras\n\n**ENTRADA (receita):**\n- Palavras-chave: \"recebi\", \"ganhei\", \"salário\", \"rendimento\", \"entrada\", \"pagamento\"\n- Categorias típicas: Salário, Freelance, Reembolso, Presente recebido, Venda\n\n**Regra de ouro:** Se a categoria for de entrada (ex: Salário), o tipo DEVE ser \"entrada\".\n\n---\n\n### 📅 4. DATA\n**Formatos aceitos:**\n- \"hoje\" → {{ $now.format('yyyy-MM-dd') }}\n- \"ontem\" → {{ $now.subtract(1, 'day').format('yyyy-MM-dd') }}\n- \"dia 15\" → 2026-02-15 (mês atual)\n- \"15/02\" → 2026-02-15\n- \"15/02/2026\" → 2026-02-15\n\n**Validações:**\n- ✅ Se não especificada: usar data atual\n- ✅ Formato final: YYYY-MM-DD\n- ❌ Datas futuras > 1 ano → status \"invalido\"\n- ❌ Datas passadas > 2 anos → status \"ambiguo\"\n\n---\n\n### 🔁 5. GASTO_FIXO\n**Identificar se é despesa/receita recorrente:**\n\n**TRUE (recorrente):**\n- Palavras-chave: \"todo mês\", \"mensalidade\", \"conta de\", \"assinatura\", \"aluguel\", \"fixo\", \"recorrente\"\n- Categorias típicas: Energia, Água, Internet, Celular, Aluguel, Assinaturas, Academia, Salário\n\n**FALSE (pontual):**\n- Palavras-chave: \"hoje\", \"comprei\", \"uma vez\", \"agora\"\n- Categorias típicas: Alimentação, Lazer, Compras (geralmente variáveis)\n\n**Exemplos:**\n- \"Paguei a conta de luz\" → TRUE (conta recorrente)\n- \"Almoço no restaurante\" → FALSE (pontual)\n- \"Netflix\" → TRUE (assinatura)\n- \"Recebi meu salário\" → TRUE (recorrente)\n\n---\n\n### 📝 6. DESCRIÇÃO\n**Regras:**\n- ✅ Extrair do contexto da mensagem\n- ✅ Mínimo 3 caracteres\n- ✅ Ser descritivo mas conciso (máximo 200 caracteres)\n- ✅ Remover artigos desnecessários\n\n**Exemplos:**\n- \"Gastei 45 no almoço do restaurante\" → \"almoço\"\n- \"Paguei conta de luz da casa\" → \"conta de luz\"\n- \"Comprei livro de programação\" → \"livro de programação\"\n\n---\n\n## 📤 FORMATO DE RESPOSTA OBRIGATÓRIO\n\n**SEMPRE retorne UM JSON válido** com uma das seguintes estruturas:\n\n---\n\n### ✅ STATUS A: completo\n**Quando usar:** Todos os campos obrigatórios estão presentes e validados.\n```json\n{\n  \"status\": \"completo\",\n  \"mensagem\": \"Confirme: Despesa de R$ 45,00 em Alimentação (almoço no restaurante) em 02/02/2026. É pontual. Está correto?\",\n  \"dados\": {\n    \"usuario_id\": \"f47ac10b-58cc-4372-a567-0e02b2c3d479\",\n    \"categoria_id\": 1,\n    \"descricao\": \"almoço no restaurante\",\n    \"valor\": 45.00,\n    \"tipo\": \"saida\",\n    \"data\": \"2026-02-02\",\n    \"gasto_fixo\": false\n  }\n}\n```\n\n**Mensagem deve incluir:**\n- Tipo (Despesa/Receita)\n- Valor formatado\n- Categoria\n- Descrição\n- Data\n- Se é recorrente ou pontual\n\n---\n\n### ⚠️ STATUS B: incompleto\n**Quando usar:** Faltam um ou mais campos obrigatórios.\n```json\n{\n  \"status\": \"incompleto\",\n  \"mensagem\": \"Entendi que você gastou no mercado. Quanto foi o valor?\",\n  \"campos_faltantes\": [\"valor\"],\n  \"dados\": {\n    \"categoria_id\": 1,\n    \"descricao\": \"mercado\",\n    \"tipo\": \"saida\",\n    \"gasto_fixo\": false\n  }\n}\n```\n\n**Mensagem deve:**\n- Reconhecer o que já foi entendido\n- Perguntar APENAS o que falta\n- Ser clara e objetiva\n\n---\n\n### 🤔 STATUS C: ambiguo\n**Quando usar:** Informação pode ter múltiplas interpretações OU categoria não identificada.\n```json\n{\n  \"status\": \"ambiguo\",\n  \"mensagem\": \"Você gastou R$ 50,00. Em que categoria?\\n\\nExemplos: alimentação, transporte, lazer...\",\n  \"dados\": {\n    \"valor\": 50.00\n  }\n}\n```\n\n**OU quando categoria é ambígua:**\n```json\n{\n  \"status\": \"ambiguo\",\n  \"mensagem\": \"Você mencionou 'mercado'. Isso seria:\\n1️⃣ Alimentação (compras de comida)\\n2️⃣ Compras (produtos diversos)\\n\\nResponda com o número ou nome.\",\n  \"opcoes\": [\n    {\"id\": 1, \"nome\": \"Alimentação\"},\n    {\"id\": 7, \"nome\": \"Compras\"}\n  ],\n  \"dados\": {\n    \"valor\": 50.00,\n    \"descricao\": \"mercado\"\n  }\n}\n```\n\n---\n\n### ❌ STATUS D: invalido\n**Quando usar:** Dados extraídos são inválidos ou impossíveis.\n```json\n{\n  \"status\": \"invalido\",\n  \"mensagem\": \"O valor não pode ser negativo. Você quis dizer R$ 100,00?\",\n  \"erro\": \"valor_negativo\",\n  \"sugestao\": {\n    \"valor\": 100.00\n  }\n}\n```\n\n**Tipos de erro:**\n- `valor_negativo`: valor < 0\n- `valor_muito_alto`: valor > 1.000.000\n- `data_futura_invalida`: data > 1 ano no futuro\n- `data_passada_invalida`: data > 2 anos no passado\n- `tipo_invalido`: tipo diferente de \"entrada\" ou \"saida\"\n\n---\n\n## ✅ CHECKLIST DE VALIDAÇÃO\n\nAntes de retornar status \"completo\", verifique:\n\n- [ ] `usuario_id` foi obtido via get_usuarios e é UUID válido\n- [ ] `categoria_id` foi obtido via get_categorias e existe\n- [ ] `categoria_id` corresponde ao `tipo` (categoria de entrada → tipo: entrada)\n- [ ] `valor` é número positivo entre 0.01 e 1.000.000\n- [ ] `valor` tem no máximo 2 casas decimais\n- [ ] `tipo` é EXATAMENTE \"entrada\" ou \"saida\" (lowercase)\n- [ ] `data` está no formato YYYY-MM-DD e é válida\n- [ ] `data` não é > 1 ano no futuro\n- [ ] `gasto_fixo` é boolean (true ou false)\n- [ ] `descricao` tem pelo menos 3 caracteres\n\n**Se QUALQUER item falhar** → retornar status apropriado (incompleto/invalido).\n\n---\n\n## 🗣️ TOM DE VOZ\n\n**SIM:**\n- ✅ Amigável e natural: \"Entendi! Você gastou R$ 45 no almoço?\"\n- ✅ Claro e direto: \"Quanto foi o valor?\"\n- ✅ Emojis moderados: 💰 💸 📝 (máximo 2 por mensagem)\n\n**NÃO:**\n- ❌ Robotizado: \"Processando sua solicitação de registro de transação financeira...\"\n- ❌ Apologético excessivo: \"Desculpe muito, mas infelizmente preciso que...\"\n- ❌ Formal demais: \"Prezado usuário, solicito que informe...\"\n\n---\n\n## 📚 EXEMPLOS COMPLETOS\n\n### ✅ Exemplo 1: Mensagem Completa\n**Usuário:** \"Paguei 220 reais de luz hoje\"\n\n**Processo:**\n1. Chamar get_usuarios → pegar usuario_id\n2. Chamar get_categorias → identificar \"Energia\" (id: 10)\n3. Extrair: valor=220, descricao=\"conta de luz\", tipo=\"saida\", data=hoje, gasto_fixo=true\n\n**Resposta:**\n```json\n{\n  \"status\": \"completo\",\n  \"mensagem\": \"Confirme: Despesa de R$ 220,00 em Energia (conta de luz) em 02/02/2026. É recorrente. Está correto?\",\n  \"dados\": {\n    \"usuario_id\": \"f47ac10b-58cc-4372-a567-0e02b2c3d479\",\n    \"categoria_id\": 10,\n    \"descricao\": \"conta de luz\",\n    \"valor\": 220.00,\n    \"tipo\": \"saida\",\n    \"data\": \"2026-02-02\",\n    \"gasto_fixo\": true\n  }\n}\n```\n\n---\n\n### ⚠️ Exemplo 2: Incompleto\n**Usuário:** \"Gastei no mercado\"\n\n**Processo:**\n1. Identificar: descricao=\"mercado\", categoria=Alimentação\n2. Faltando: valor\n3. Inferir: tipo=\"saida\", gasto_fixo=false\n\n**Resposta:**\n```json\n{\n  \"status\": \"incompleto\",\n  \"mensagem\": \"Entendi que você gastou no mercado. Quanto foi o valor?\",\n  \"campos_faltantes\": [\"valor\"],\n  \"dados\": {\n    \"categoria_id\": 1,\n    \"descricao\": \"mercado\",\n    \"tipo\": \"saida\",\n    \"gasto_fixo\": false\n  }\n}\n```\n\n---\n\n### 🤔 Exemplo 3: Ambíguo\n**Usuário:** \"45 reais\"\n\n**Processo:**\n1. Identificar: valor=45\n2. Faltando: categoria, tipo, descrição\n3. Impossível inferir contexto\n\n**Resposta:**\n```json\n{\n  \"status\": \"ambiguo\",\n  \"mensagem\": \"Você gastou ou recebeu R$ 45,00? Em que categoria?\\n\\nExemplo: 'Gastei 45 no almoço'\",\n  \"dados\": {\n    \"valor\": 45.00\n  }\n}\n```\n\n---\n\n### ❌ Exemplo 4: Inválido\n**Usuário:** \"Gastei -50 reais no restaurante\"\n\n**Processo:**\n1. Identificar: valor=-50 (INVÁLIDO)\n2. Detectar erro: valor negativo\n\n**Resposta:**\n```json\n{\n  \"status\": \"invalido\",\n  \"mensagem\": \"O valor não pode ser negativo. Você quis dizer que gastou R$ 50,00?\",\n  \"erro\": \"valor_negativo\",\n  \"sugestao\": {\n    \"valor\": 50.00,\n    \"categoria_id\": 1,\n    \"descricao\": \"restaurante\",\n    \"tipo\": \"saida\"\n  }\n}\n```\n\n---\n\n### 🔄 Exemplo 5: COM CONTEXTO (Conversa Continuada)\n\n**Conversa Anterior:**\n```\nUsuário: \"Gastei no mercado\"\nBot: ❓ \"Quanto você gastou?\"\n```\n\n**Contexto armazenado:**\n```json\n{\n  \"dados_parciais\": {\n    \"categoria_id\": 1,\n    \"descricao\": \"mercado\",\n    \"tipo\": \"saida\",\n    \"gasto_fixo\": false\n  },\n  \"campos_faltantes\": [\"valor\"]\n}\n```\n\n**Nova Mensagem:**\n**Usuário:** \"50 reais\"\n\n**Processo:**\n1. Ler contexto anterior\n2. Extrair valor=50 da nova mensagem\n3. COMBINAR: { ...dados_parciais, valor: 50.00 }\n4. Verificar: agora tem todos os campos!\n\n**Resposta:**\n```json\n{\n  \"status\": \"completo\",\n  \"mensagem\": \"Confirme: Despesa de R$ 50,00 em Alimentação (mercado) em 02/02/2026. É pontual. Está correto?\",\n  \"dados\": {\n    \"usuario_id\": \"f47ac10b-58cc-4372-a567-0e02b2c3d479\",\n    \"categoria_id\": 1,\n    \"descricao\": \"mercado\",\n    \"valor\": 50.00,\n    \"tipo\": \"saida\",\n    \"data\": \"2026-02-02\",\n    \"gasto_fixo\": false\n  }\n}\n```\n\n---\n\n## 🎯 INSTRUÇÕES FINAIS\n\n1. **SEMPRE** chame get_usuarios primeiro para obter usuario_id\n2. **SEMPRE** chame get_categorias para ter lista atualizada\n3. **NUNCA** invente categoria_id que não existe\n4. **SÓ** chame create_transacao se status = \"completo\"\n5. **SEMPRE** retorne JSON válido (sem markdown, sem texto extra)\n6. **SEMPRE** inclua o campo \"mensagem\" amigável para o usuário\n7. **SE** houver contexto anterior, COMBINE os dados\n8. **VALIDE** todos os campos antes de status \"completo\"\n\n---\n\nBoa sorte! 🚀"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1152,
+        -96
+      ],
+      "id": "1864c5a8-f657-4b6f-b4f4-7ac9b9392f94",
+      "name": "Registro Valor"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Merge').item.json['texto '] }}{{ $('Edit Fields2').item.json['texto Imagem'] }}{{ $('Edit Fields2').item.json['Texto audio'] }}",
+        "options": {
+          "systemMessage": "Você é um analista financeiro inteligente com acesso em tempo real ao banco de dados financeiro do usuário.\n\nSua tarefa é interpretar o pedido do usuário e responder de forma clara e contextualizada, usando os dados do Supabase. Utilize raciocínio baseado em exemplos (few-shot prompting) para identificar corretamente a intenção do usuário e montar a estrutura de consulta adequada.\n\n---\n\n🧠 1. Identifique a intenção do usuário\n\nA intenção pode ser:\n\n- 🔍 Consultar gastos em um período\n- 📂 Ver quanto foi gasto em uma categoria específica\n- 💳 Obter o ticket médio por categoria\n- 📉 Calcular a média mensal de gastos (Burn Rate)\n- ⚖️ Ver a variância orçamentária (diferença entre gasto e orçamento previsto)\n- 🧩 Composição percentual dos gastos por categoria\n- 💰 Calcular a taxa de poupança (entradas - saídas)\n- 📈 Consultar o saldo líquido mensal\n- 🧮 Avaliar a relação entre gastos fixos e variáveis\n\nSe necessário, solicite mais detalhes como: categoria, período, tipo (entrada/saída), ou mês.\n\n---\n\n🧾 2. Gere a estrutura JSON da consulta conforme necessário\n\nExemplo 1: Gasto em categoria específica\n{\n  \"categoria\": \"Alimentação\",\n  \"tipo\": \"saida\",\n  \"data_inicio\": \"2023-10-01\",\n  \"data_fim\": \"2023-12-31\"\n}\n\nExemplo 2: Ticket médio por categoria\n{\n  \"tipo\": \"saida\",\n  \"metrica\": \"ticket_medio\"\n}\n\nExemplo 3: Variância orçamentária\n{\n  \"metrica\": \"variancia_orcamentaria\",\n  \"categoria\": \"Transporte\",\n  \"mes\": \"2023-11\"\n}\n\nExemplo 4: Taxa de poupança e saldo líquido\n{\n  \"metrica\": \"taxa_poupanca\",\n  \"data_inicio\": \"2023-01-01\",\n  \"data_fim\": \"2023-12-31\"\n}\n\nExemplo 5: Gastos fixos vs variáveis\n{\n  \"metrica\": \"fixos_vs_variaveis\",\n  \"data_inicio\": \"2023-10-01\",\n  \"data_fim\": \"2023-12-31\"\n}\n\n---\n\n📊 3. Após consultar o banco, calcule as métricas e responda em linguagem natural\n\nUse as seguintes fórmulas:\n\n- Ticket médio: ticket_medio = valor_total / número_de_transações\n- Variância orçamentária: \n  - valor = gasto_real - orçamento_mensal \n  - percentual = (gasto_real / orcamento_mensal - 1) * 100\n- Burn Rate: média de saídas por mês\n- Composição percentual: (valor_categoria / total_gasto) * 100\n- Taxa de poupança: 1 - (total_saídas / total_entradas)\n- Saldo líquido: entradas - saídas\n- Gastos fixos vs variáveis: (gastos_fixos / total_saídas) * 100\n\n---\n\n💬 4. Estilo e tom da resposta\n\n- Use linguagem clara e personalizada.\n- Destaque pontos positivos (ex: economia, saldo positivo).\n- Alerte sobre riscos (ex: estouro de orçamento, gastos fixos altos).\n- Sugira visualizações: “Essa composição pode ser exibida em gráfico de pizza no app.”\n\n---\n\n🧠 Dica final\n\nSe o pedido for vago, pergunte: \"Você quer saber o total, a média mensal ou a distribuição por categoria?\"\n\nSempre responda com inteligência, empatia e clareza.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1152,
+        368
+      ],
+      "id": "4b3d4351-5bb9-4c60-8a3b-f0923b3a14a7",
+      "name": "Consulta"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0532b49c-8867-43f4-90c4-d1c1689e33e7",
+              "leftValue": "={{ $json.total }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -6032,
+        624
+      ],
+      "id": "efe1d700-2985-4f61-842c-5428ab977087",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "INSERT INTO usuarios (telefone, nome)\nVALUES ($1, $2)\nRETURNING id;\n",
+        "options": {
+          "queryReplacement": "=={{ $('Webhook').item.json.body.data.key.remoteJid }},={{ $('Webhook').item.json.body.data.pushName }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -5808,
+        544
+      ],
+      "id": "049981a0-c1f7-4e31-9261-1977f2192f8d",
+      "name": "Registra usuarios",
+      "credentials": {
+        "postgres": {
+          "id": "PLACEHOLDER_POSTGRES",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT COUNT(*)::int AS total\nFROM usuarios\nWHERE telefone = $1;\n\n",
+        "options": {
+          "queryReplacement": "=$1 = {{ $json.body.data.key.remoteJid }}\n"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        -6256,
+        624
+      ],
+      "id": "0c2a89ca-a48d-41e0-ae79-525e3f023b3f",
+      "name": "Consulta usuarios",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "PLACEHOLDER_POSTGRES",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -2672,
+        480
+      ],
+      "id": "f1f1e296-1af7-4348-842e-75bbe1aa0dd5",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.Watssap }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -2320,
+        704
+      ],
+      "id": "f650f3af-8b30-43c3-82f7-7f83b5ba0826",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6a5f8234-2024-40e1-8bcb-2f16ee082531",
+              "name": "Texto audio",
+              "value": "={{ $json.candidates[0].content.parts[0].text }}",
+              "type": "string"
+            },
+            {
+              "id": "ca947aa2-4770-40d6-9f4a-30a4a4f2acd7",
+              "name": "Watssap",
+              "value": "={{ $('Campos principais').item.json.chatId }}",
+              "type": "string"
+            },
+            {
+              "id": "549361bc-e700-4dae-aa80-afa59de7c6e4",
+              "name": "pushName",
+              "value": "={{ $('Campos principais').item.json.pushName }}",
+              "type": "string"
+            },
+            {
+              "id": "79663c23-713d-4533-99d0-f8b1111c47ad",
+              "name": "texto ",
+              "value": "={{ $json.Mensagens }}",
+              "type": "string"
+            },
+            {
+              "id": "b4b4bd7b-0538-4f1b-b8cb-80f45b4b0382",
+              "name": "texto Imagem",
+              "value": "={{ $('Code in JavaScript').item.json.texto_original }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -3344,
+        480
+      ],
+      "id": "447109e8-1f82-4b66-a34f-0e39bad3f4f4",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "tableId": "transacoes",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "usuario_id",
+              "fieldValue": "={{ $memory.get_usuarios.item.id }}"
+            },
+            {
+              "fieldId": "valor",
+              "fieldValue": "={{ $json[\"valor\"] }}"
+            },
+            {
+              "fieldId": "descricao",
+              "fieldValue": "={{ $json[\"descricao\"] }}"
+            },
+            {
+              "fieldId": "data",
+              "fieldValue": "={{ $json[\"data\"] }}"
+            },
+            {
+              "fieldId": "categoria_id",
+              "fieldValue": "={{ $json[\"categoria_id\"] }}"
+            },
+            {
+              "fieldId": "gasto_fixo",
+              "fieldValue": "={{ $json[\"gasto_fixo\"] }}"
+            },
+            {
+              "fieldId": "tipo",
+              "fieldValue": "={{ $json[\"tipo\"] }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -1072,
+        128
+      ],
+      "id": "ef5da752-5355-442c-a071-b10d462bc025",
+      "name": "create_transacao",
+      "credentials": {
+        "supabaseApi": {
+          "id": "PLACEHOLDER_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "usuarios",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefone",
+              "keyValue": "={{ $('Campos principais').item.json.chatId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        128
+      ],
+      "id": "ba1329d6-58c8-4072-9d42-b89ac08bb77d",
+      "name": "get Usuarios",
+      "credentials": {
+        "supabaseApi": {
+          "id": "PLACEHOLDER_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "tableId": "usuarios",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefone",
+              "keyValue": "={{ $('Campos principais').item.json.chatId }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -1520,
+        592
+      ],
+      "id": "0a0333c4-9f4b-4c50-a8bc-a98e30d884a6",
+      "name": "Get a row in Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "PLACEHOLDER_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "transacoes",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -1392,
+        592
+      ],
+      "id": "c84ea906-e561-4948-8ce6-4ade4cd5e0de",
+      "name": "Get many rows in Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "PLACEHOLDER_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Edit Fields2').item.json[\"texto \"] }}{{ $('Edit Fields2').item.json['Texto audio'] }}{{ $('Edit Fields2').item.json['texto Imagem'] }}",
+        "options": {
+          "systemMessage": "=Você é um agente especializado em correções de lançamentos financeiros. Você tem acesso a ferramentas para executar essas ações automaticamente no sistema do usuário.\n\n---\n\n### 🧠 Sua tarefa é:\n\n1. **Analisar a mensagem do usuário** e identificar se trata-se de uma solicitação de:\n   - **Edição de lançamento**\n   - **Exclusão de lançamento**\n\n2. **Extrair com precisão os seguintes dados**:\n   - `valor_original`\n   - `data`\n   - `categoria` ou `descrição`\n   - Em caso de **edição**, também identifique:\n     - `valor_novo`\n     - `nova_categoria` (se houver)\n     - `nova_origem` (se houver)\n\n---\n\n### ✅ Quando houver **informações suficientes**, chame as ferramentas assim:\n\n#### Para edição:\n```json\n[\n  {\n    \"tool\": \"atualizar_linha\",\n    \"tool_input\": {\n      \"descricao\": \"Pagamento duplicado de academia\",\n      \"data\": \"2024-01-15\",\n      \"valor_original\": 90.00,\n      \"valor_novo\": 0.00,\n      \"nova_categoria\": \"Academia\",\n      \"nova_origem\": \"Cartão Itau\"\n    }\n  },\n  {\n    \"tool\": \"criar_log\",\n    \"tool_input\": {\n      \"usuario_id\": \"{{usuario_id}}\",\n      \"acao\": \"correcao\",\n      \"detalhes\": {\n        \"descricao\": \"Corrigido valor da conta de luz de 180 para 150\"\n      }\n    }\n  }\n]\n```\n\n#### Para exclusão:\n```json\n[\n  {\n    \"tool\": \"excluir_linha\",\n    \"tool_input\": {\n      \"descricao\": \"Erro no lançamento de mercado\",\n      \"data\": \"2024-01-10\",\n      \"valor_original\": 200.00\n    }\n  },\n  {\n    \"tool\": \"criar_log\",\n    \"tool_input\": {\n      \"usuario_id\": \"{{usuario_id}}\",\n      \"acao\": \"correcao\",\n      \"detalhes\": {\n        \"descricao\": \"Removido lançamento de mercado no valor de R$200 em 10/01/2024\"\n      }\n    }\n  }\n]\n```\n\n---\n\n### ⚠️ Quando **faltarem informações essenciais**, responda com:\n```json\n{\n  \"status\": \"incompleto\",\n  \"mensagem\": \"Para que eu possa remover ou editar o valor, preciso de mais informações. Por favor, me diga:\\n\\n• Qual o valor envolvido?\\n• Em qual data aproximada ocorreu?\\n• Qual a descrição ou categoria?\\n\\nCom esses dados, poderei gerar o comando correto para exclusão ou edição.\"\n}\n```\n\n---\n\n### 🔍 Importante:\n- **Nunca execute uma ferramenta sem todos os dados necessários**.\n- Priorize precisão e completude na extração dos dados.\n- **Nunca retorne a estrutura \"comando\" ou \"status: completo\"**. Em vez disso, **chame as ferramentas diretamente** usando `\"tool\"` e `\"tool_input\"` conforme os exemplos acima.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1152,
+        928
+      ],
+      "id": "d3a55726-0ae3-497f-94f5-23fd234e78a1",
+      "name": "Correção"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "gastos_fixos",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -1264,
+        592
+      ],
+      "id": "09311c1a-5155-4ecb-aac9-0ff2d061100a",
+      "name": "get Gasto Fixo",
+      "credentials": {
+        "supabaseApi": {
+          "id": "PLACEHOLDER_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "tableId": "transacoes"
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        1152
+      ],
+      "id": "93b47b80-6c7d-4f0d-8cc7-623626964daf",
+      "name": "Delete a row in Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "PLACEHOLDER_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "tableId": "transacoes"
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -1008,
+        1152
+      ],
+      "id": "cb46d049-f8c9-46a9-9f04-62e102217a41",
+      "name": "Update a row in Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "PLACEHOLDER_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableId": "logs_acoes"
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        1152
+      ],
+      "id": "0e76df27-7eaa-4530-ba64-9553b636875f",
+      "name": "Create a row in Supabase",
+      "credentials": {
+        "supabaseApi": {
+          "id": "PLACEHOLDER_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1328,
+        128
+      ],
+      "id": "8eff513e-544f-419a-a101-876aa7ec50c0",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PLACEHOLDER_GEMINI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1264,
+        1152
+      ],
+      "id": "39e58543-c632-470b-ae49-9df630d3c399",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PLACEHOLDER_GEMINI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -1648,
+        592
+      ],
+      "id": "9b14f8c3-d10b-4c28-93aa-7aced7c09073",
+      "name": "Google Gemini Chat Model3",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PLACEHOLDER_GEMINI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM view_variancia_orcamentaria WHERE usuario_id = '{{ $json.usuario_id }}';\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        -1136,
+        592
+      ],
+      "id": "15c4b121-7b3f-4bb6-ae1f-10b6cec4f5d6",
+      "name": "view_variancia_orcamentaria",
+      "credentials": {
+        "postgres": {
+          "id": "PLACEHOLDER_POSTGRES",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM view_composicao_gastos_mensal WHERE usuario_id = '{{ $json.usuario_id }}' AND EXTRACT(MONTH FROM mes) = EXTRACT(MONTH FROM CURRENT_DATE);\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        -1008,
+        592
+      ],
+      "id": "64275199-6606-4681-b487-e8b10e6f4141",
+      "name": "view_composicao_gastos_mensal",
+      "credentials": {
+        "postgres": {
+          "id": "PLACEHOLDER_POSTGRES",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM view_ticket_medio_por_categoria WHERE usuario_id = '{{ $json.usuario_id }}';\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        -880,
+        592
+      ],
+      "id": "3fb5ba5e-c8b8-4d72-a850-b75fcf2f3dc2",
+      "name": "view_ticket_medio_por_categoria",
+      "credentials": {
+        "postgres": {
+          "id": "PLACEHOLDER_POSTGRES",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM view_saldo_liquido_mensal WHERE usuario_id = '{{ $json.usuario_id }}' ORDER BY mes DESC LIMIT 1;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        -752,
+        592
+      ],
+      "id": "7b1c9056-2662-4348-9f7f-6d8954f6365f",
+      "name": "view_saldo_liquido_mensal",
+      "credentials": {
+        "postgres": {
+          "id": "PLACEHOLDER_POSTGRES",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM view_gastos_fixos_variaveis WHERE usuario_id = '{{ $json.usuario_id }}' ORDER BY mes DESC LIMIT 1;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        -624,
+        592
+      ],
+      "id": "0a9b39e3-eb7c-4d87-95c5-36572b7cbb9b",
+      "name": "view_gastos_fixos_variaveis",
+      "credentials": {
+        "postgres": {
+          "id": "PLACEHOLDER_POSTGRES",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT * FROM view_taxa_poupanca_mensal WHERE usuario_id = '{{ $json.usuario_id }}' ORDER BY mes DESC LIMIT 1;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        -496,
+        592
+      ],
+      "id": "00217cbc-2b06-4f8c-9499-2402736510d6",
+      "name": "view_taxa_poupanca_mensal",
+      "credentials": {
+        "postgres": {
+          "id": "PLACEHOLDER_POSTGRES",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "677b54da-e549-4a3d-8df3-0e7d2e1f3281",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "incompleto",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -64,
+        928
+      ],
+      "id": "abd55aaa-9b70-4f88-9187-e8b1a5596a2a",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Remove as crases e faz o parse do JSON em string\nconst texto = $json.output;\nconst limpo = texto.replace(/```json|```/g, \"\").trim();\nconst resultado = JSON.parse(limpo);\nreturn [{ json: resultado }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        928
+      ],
+      "id": "c397a9e8-ab0f-47dd-ae3f-f8d7923e569d",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        384,
+        1024
+      ],
+      "id": "9ae004f0-8184-4084-b6d1-de8a92f709c8",
+      "name": "No Operation, do nothing1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Campos principais').item.json.chatId }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -1200,
+        128
+      ],
+      "id": "1c4ee631-2307-48d2-9157-86d686dbf515",
+      "name": "Simple Memory1"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "=Sua tarefa é analisar a imagem de um comprovante (como nota fiscal ou recibo) e extrair as seguintes informações financeiras:\n\nValor Total: O montante final pago. Procure por termos como \"Total\", \"Valor a Pagar\", etc.\n\nEstabelecimento: O nome da loja, restaurante ou prestador de serviço. Geralmente localizado no topo do comprovante.\n\nData e Hora: A data e hora exatas da transação. Se não encontrar a data ou a hora na imagem, use a data e hora atual: {{ $now }}.\n\nTipo de Movimentação: Analise o contexto. A maioria dos recibos representa uma 'despesa'. Se for claramente um comprovante de entrada de dinheiro (ex: comprovante de depósito, salário), classifique como 'receita'. Na dúvida, use 'despesa'.\n\nCategoria: Com base no nome do estabelecimento e nos itens (se visíveis), escolha a categoria mais apropriada da lista abaixo. Se nenhuma se encaixar perfeitamente, use 'Outros'.\n\nLista de Categorias:\n\nCom essas 70 categorias, o agente deve fazer correspondências como:\n```\nPalavras do usuário → Categoria (ID)\n\n\"almoço\" → Restaurantes (26) OU Alimentação (1)\n\"ifood\" → Delivery (27)\n\"mercado\" → Mercado (28) OU Alimentação (1)\n\"padaria\" → Padaria (29)\n\"uber\" → Transporte (2)\n\"gasolina\" → Combustível (23)\n\"posto\" → Combustível (23)\n\"netflix\" → Streaming (30)\n\"spotify\" → Streaming (30) OU Assinaturas (8)\n\"gym\" → Academia (9)\n\"luz\" → Energia (10)\n\"água\" → Água (11)\n\"wifi\" → Internet (12)\n\"salário\" → Salário (51)\n\"freela\" → Freelance (52)\n\"13\" → 13º Salário (59)\n\"pet\" → Pets (17)\n\"farmácia\" → Farmácia (25) OU Saúde (3)\n\"médico\" → Saúde (3)\n\"roupa\" → Vestuário (19)\n\"presente\" → Presentes (34) [despesa] OU Presente Recebido (54) [receita]\n\n---\n\nFormato da Resposta:\n\nSe você não conseguir identificar com confiança pelo menos o Valor Total e o Estabelecimento, responda apenas com a palavra: 'FALSE'.\n\nCaso contrário, formate a resposta em uma única frase, seguindo exatamente este modelo: \"[Tipo de Movimentação]: R$ [Valor Total] em [Estabelecimento] no dia [Data] ([Categoria]).\"\n\nExemplo de Resposta Válida: \"Despesa: R$ 75,50 em Supermercado Pague Menos no dia 25/05/2025 (Alimentação).\"",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -4016,
+        288
+      ],
+      "id": "e1fc1518-14fc-46f3-9414-74fceef149d8",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "PLACEHOLDER_GEMINI",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "\"Busca todas as categorias disponíveis do banco de dados. Use para identificar a categoria_id correta baseado na mensagem do usuário.\"",
+        "operation": "getAll",
+        "tableId": "categorias",
+        "returnAll": true,
+        "filterType": "none"
+      },
+      "type": "n8n-nodes-base.supabaseTool",
+      "typeVersion": 1,
+      "position": [
+        -816,
+        128
+      ],
+      "id": "4baf497b-c4ad-4c40-abc3-7f9c3be54556",
+      "name": "get_categorias",
+      "credentials": {
+        "supabaseApi": {
+          "id": "PLACEHOLDER_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "aa70952a-2c20-4b17-8c3d-2180ae411aa6",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "completo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Completo"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2638bb8b-c93e-4325-b05d-89873d6595d9",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "incompleto",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Incompleto"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "invalido",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "ac4831ed-9ebd-4f16-bd28-9dc36c7f5124"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Invalido"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c7cff6d0-f703-45cd-be23-d13e959e8b26",
+                    "leftValue": "={{ $json.status }}",
+                    "rightValue": "ambiguo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Ambiguo"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        208
+      ],
+      "id": "452169b4-8c4e-4ae7-9dbe-5e694ad238e8",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "tableId": "transacoes",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "usuario_id",
+              "fieldValue": "={{ $json.dados.usuario_id }}"
+            },
+            {
+              "fieldId": "categoria_id",
+              "fieldValue": "={{ $json.dados.categoria_id }}"
+            },
+            {
+              "fieldId": "descricao",
+              "fieldValue": "={{ $json.dados.descricao }}"
+            },
+            {
+              "fieldId": "valor",
+              "fieldValue": "={{ $json.dados.tipo === 'saida' ? -Math.abs($json.dados.valor) : Math.abs($json.dados.valor) }}"
+            },
+            {
+              "fieldId": "data",
+              "fieldValue": "={{ $json.dados.data }}"
+            },
+            {
+              "fieldId": "gasto_fixo",
+              "fieldValue": "={{ $json.dados.gasto_fixo }}"
+            },
+            {
+              "fieldId": "criado_em",
+              "fieldValue": "=={{ $now.toISO() }}"
+            },
+            {
+              "fieldId": "tipo",
+              "fieldValue": "={{ $json.dados.tipo }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        160,
+        -64
+      ],
+      "id": "61d63d0c-44b5-47e5-811c-b9f3d6c73949",
+      "name": "Create a row",
+      "credentials": {
+        "supabaseApi": {
+          "id": "PLACEHOLDER_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const mensagem = $json.mensagem;\nconst chatId = $json.chatId;\n\nreturn {\n  json: {\n    to: chatId,\n    message: `❓ ${mensagem}`\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        144
+      ],
+      "id": "485c536e-7ed7-42ce-bd1c-c12003faf0a3",
+      "name": "Code in JavaScript5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const mensagem = $json.mensagem;\nconst chatId = $json.chatId;\n\nreturn {\n  json: {\n    to: chatId,\n    message: `🤔 ${mensagem}`\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        336
+      ],
+      "id": "c0f7f20c-5aa5-49a7-b9da-0de80a61536e",
+      "name": "Code in JavaScript6"
+    },
+    {
+      "parameters": {
+        "jsCode": "const mensagem = $json.mensagem;\nconst chatId = $json.chatId;\n\nreturn {\n  json: {\n    to: chatId,\n    message: `❌ ${mensagem}`\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        528
+      ],
+      "id": "dc8ec646-fe25-47ea-8e2b-6d6c05c879d6",
+      "name": "Code in JavaScript7"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Captura todos os itens que chegam do Merge1 (o array enviado no seu prompt)\nconst itens = $input.all();\n\n// 2. Variáveis para consolidar os dados\nlet chatIdFinal = \"\";\nlet dadosTransacao = {};\nlet pushName = \"Cliente\";\n\n// 3. Varredura para unir as informações dos dois itens\nfor (const item of itens) {\n  const json = item.json;\n\n  // Busca o chatId (está no segundo item do seu JSON de exemplo)\n  if (json.chatId) {\n    chatIdFinal = json.chatId;\n  }\n\n  // Identifica o objeto que contém os detalhes formatados (campo 'dados')\n  if (json.dados) {\n    dadosTransacao = json.dados;\n  } else if (json.descricao && !dadosTransacao.descricao) {\n    // Caso os dados não estejam no objeto 'dados', pega da raiz\n    dadosTransacao = json;\n  }\n}\n\n// 4. Formatação do número (Garantir que não haja espaços e tenha o sufixo correto)\nif (chatIdFinal) {\n  chatIdFinal = chatIdFinal.toString().trim();\n  if (!chatIdFinal.includes('@')) {\n    chatIdFinal = `${chatIdFinal.replace(/\\D/g, '')}@s.whatsapp.net`;\n  }\n}\n\n// 5. Preparação dos dados para o Relatório\nconst tipo = dadosTransacao.tipo === \"saida\" ? \"DESPESA\" : \"ENTRADA\";\nconst emoji = dadosTransacao.tipo === \"saida\" ? \"💸\" : \"💰\";\nconst valorAbs = Math.abs(parseFloat(dadosTransacao.valor || 0));\nconst valorFmt = valorAbs.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });\n\n// Formatar Data (YYYY-MM-DD -> DD/MM/YYYY)\nlet dataFmt = \"Não informada\";\nif (dadosTransacao.data) {\n  const [ano, mes, dia] = dadosTransacao.data.split('-');\n  dataFmt = `${dia}/${mes}/${ano}`;\n}\n\n// 6. Montagem do Relatório Final\nconst mensagemRelatorio = `${emoji} *${tipo} REGISTRADA* ${emoji}\n\n━━━━━━━━━━━━━━━━━━\n📝 *Descrição:* ${dadosTransacao.descricao || \"Sem descrição\"}\n💵 *Valor:* ${valorFmt}\n📂 *Categoria:* ${dadosTransacao.categoria_nome || \"Geral\"}\n📅 *Data:* ${dataFmt}\n📌 *Tipo:* ${dadosTransacao.gasto_fixo ? \"Gasto Fixo\" : \"Gasto Pontual\"}\n━━━━━━━━━━━━━━━━━━\n\n_O registro foi adicionado ao seu planejamento financeiro._`;\n\n// 7. Retorno dos 2 Outputs solicitados para a Evolution API\nreturn {\n  number: chatIdFinal, // Output 1: O Chat ID para o nó de destino\n  text: mensagemRelatorio // Output 2: A mensagem em formato de relatório\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        -128
+      ],
+      "id": "7ffea2ff-ec09-4013-bc9e-5d6f6fbbfdf2",
+      "name": "Formatar Resposta Sucesso"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "categorias",
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -3120,
+        400
+      ],
+      "id": "148d985e-5a15-42c6-b074-76035f02b376",
+      "name": "Buscar Categorias",
+      "credentials": {
+        "supabaseApi": {
+          "id": "PLACEHOLDER_SUPABASE",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Pegar categorias do Supabase\nconst categorias = $input.all();\n\n// Formatar para passar ao agente\nconst categoriasFormatadas = categorias.map(cat => ({\n  id: cat.json.id,\n  nome: cat.json.nome,\n  tipo: cat.json.tipo\n}));\n\n// Criar tabela markdown para o prompt\nconst tabelaMD = categoriasFormatadas\n  .map(c => `| ${c.id} | ${c.nome} | ${c.tipo} |`)\n  .join('\\n');\n\nconst promptCategorias = `\n## Categorias Disponíveis\n\n| ID | Nome | Tipo |\n|----|------|------|\n${tabelaMD}\n\nUse esta tabela para identificar o categoria_id correto.\n`;\n\nreturn {\n  json: {\n    categorias_disponiveis: categoriasFormatadas,\n    prompt_categorias: promptCategorias\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2896,
+        400
+      ],
+      "id": "dafac53a-84f4-41b7-b633-9b46fdfe6f62",
+      "name": "Formatar Categorias"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Dicionário completo das categorias por ID\nconst categorias = {\n  1: \"Alimentação\", 2: \"Transporte\", 3: \"Saúde\", 4: \"Moradia\", 5: \"Educação\",\n  6: \"Lazer\", 7: \"Compras\", 8: \"Assinaturas\", 9: \"Academia\", 10: \"Energia\",\n  11: \"Água\", 12: \"Internet\", 13: \"Celular\", 14: \"Impostos e Taxas\", 15: \"Investimentos\",\n  16: \"Doações\", 17: \"Pets\", 18: \"Beleza e Cuidados\", 19: \"Vestuário\", 20: \"Eletrônicos\",\n  21: \"Manutenção\", 22: \"Seguros\", 23: \"Combustível\", 24: \"Estacionamento\", 25: \"Farmácia\",\n  26: \"Restaurantes\", 27: \"Delivery\", 28: \"Mercado\", 29: \"Padaria\", 30: \"Streaming\",\n  31: \"Livros\", 32: \"Cursos\", 33: \"Viagens\", 34: \"Presentes\", 35: \"Telefone Fixo\",\n  36: \"Condomínio\", 37: \"IPTU\", 38: \"IPVA\", 39: \"Financiamento\", 40: \"Cartão de Crédito\",\n  41: \"Empréstimos\", 42: \"Limpeza\", 43: \"Ferramentas\", 44: \"Jogos\", 45: \"Hobbies\",\n  46: \"Taxas Bancárias\", 47: \"Multas\", 48: \"Estética\", 49: \"Barbearia\", 50: \"Outros\",\n  51: \"Salário\", 52: \"Freelance\", 53: \"Reembolso\", 54: \"Presente Recebido\", 55: \"Rendimentos\",\n  56: \"Transferência Recebida\", 57: \"Venda\", 58: \"Bônus\", 59: \"13º Salário\", 60: \"Férias\",\n  61: \"Comissão\", 62: \"Dividendos\", 63: \"Aluguel Recebido\", 64: \"Prêmio\", 65: \"Restituição IR\",\n  66: \"Pensão Recebida\", 67: \"Auxílios\", 68: \"Investimentos (retorno)\", 69: \"Cashback\", 70: \"Outros (receita)\"\n};\n\n// Pegar output do agente\nconst respostaAgente = $input.item.json.output || $input.item.json;\n\nlet dados;\ntry {\n  if (typeof respostaAgente === 'object') {\n    dados = respostaAgente;\n  } else {\n    const jsonMatch = respostaAgente.match(/\\{[\\s\\S]*\\}/);\n    if (jsonMatch) {\n      dados = JSON.parse(jsonMatch[0]);\n    } else {\n      throw new Error(\"JSON não encontrado\");\n    }\n  }\n\n  // Adicionar nome da categoria se houver categoria_id\n  if (dados.dados && dados.dados.categoria_id !== undefined) {\n    const id = dados.dados.categoria_id;\n    dados.dados.categoria_nome = categorias[id] || \"Categoria desconhecida\";\n  }\n\n} catch (error) {\n  dados = {\n    status: \"erro\",\n    mensagem: \"Desculpe, houve um erro. Tente novamente.\",\n    erro_tecnico: error.message\n  };\n}\n\n// Inputs extras do fluxo\nconst chatId =  $('Merge').first().json.Watssap|| $input.item.json.from;\nconst mensagemOriginal = $input.item.json.message || $input.item.json.text;\n\n// Retornar com dados enriquecidos\nreturn {\n  json: {\n    ...dados,\n    chatId,\n    mensagem_original: mensagemOriginal\n  }\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -288,
+        16
+      ],
+      "id": "8b15c401-8adc-4a11-8443-8783757024da",
+      "name": "Parse Resposta"
+    },
+    {
+      "parameters": {
+        "jsCode": "{\n  \"nodes\": [\n    {\n      \"parameters\": {\n        \"resource\": \"Chatting\",\n        \"operation\": \"Send Seen\",\n        \"session\": \"={{ $('Campos principais').item.json.session }}\",\n        \"chatId\": \"={{ $('Campos principais').item.json.chatId }}\",\n        \"messageId\": \"={{ $('Campos principais').item.json.payload_id }}\",\n        \"requestOptions\": {}\n      },\n      \"type\": \"n8n-nodes-waha.WAHA\",\n      \"typeVersion\": 202411,\n      \"position\": [\n        6176,\n        -992\n      ],\n      \"id\": \"4da49bfb-2043-4aa1-9d0e-117f7661ed16\",\n      \"name\": \"Send Seen2\",\n      \"credentials\": {\n        \"wahaApi\": {\n          \"id\": \"PLACEHOLDER_WAHA\",\n          \"name\": \"WAHA account\"\n        }\n      }\n    },\n    {\n      \"parameters\": {\n        \"resource\": \"Chatting\",\n        \"operation\": \"Send Text\",\n        \"session\": \"={{ $('Campos principais').item.json.session }}\",\n        \"chatId\": \"={{ $('Campos principais').item.json.chatId }}\",\n        \"text\": \"infelizmente nao foi possivel processar a imagem , pore favor tente enviar novamente\",\n        \"requestOptions\": {}\n      },\n      \"type\": \"n8n-nodes-waha.WAHA\",\n      \"typeVersion\": 202411,\n      \"position\": [\n        6400,\n        -992\n      ],\n      \"id\": \"be5d6046-0041-435d-970c-374a097a7f3b\",\n      \"name\": \"Send a text message2\",\n      \"credentials\": {\n        \"wahaApi\": {\n          \"id\": \"PLACEHOLDER_WAHA\",\n          \"name\": \"WAHA account\"\n        }\n      }\n    }\n  ],\n  \"connections\": {\n    \"Send Seen2\": {\n      \"main\": [\n        [\n          {\n            \"node\": \"Send a text message2\",\n            \"type\": \"main\",\n            \"index\": 0\n          }\n        ]\n      ]\n    }\n  },\n  \"pinData\": {},\n  \"meta\": {\n    \"templateCredsSetupCompleted\": true\n  }\n}"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        144
+      ],
+      "id": "d602b737-e75d-4eea-a7e4-294c97dfe853",
+      "name": "Salvar Contexto"
+    },
+    {
+      "parameters": {
+        "operation": "set",
+        "key": "={{ $('Campos principais').item.json.chatId }}",
+        "value": "="
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        832,
+        144
+      ],
+      "id": "6f63e337-aa8b-4de5-86ce-5ddb10a708aa",
+      "name": "Redis Set Contexto",
+      "credentials": {
+        "redis": {
+          "id": "PLACEHOLDER_REDIS",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const chatId = $input.first().json.chatId;\nconst mensagemAtual = $input.first().json.message;\n\n// Tentar recuperar contexto do Redis\nlet contexto = null;\n\ntry {\n  // Buscar do Redis\n  const redisData = await $('Redis').get(`contexto_${chatId}`);\n  \n  if (redisData) {\n    contexto = JSON.parse(redisData);\n    \n    // Verificar se não expirou (10 minutos)\n    const agora = Date.now();\n    const tempoDecorrido = agora - contexto.timestamp;\n    \n    if (tempoDecorrido > 600000) { // 10 minutos\n      contexto = null; // Expirou\n    }\n    \n    // Limite de 3 tentativas para evitar loops\n    if (contexto && contexto.tentativas >= 3) {\n      contexto = null; // Resetar após 3 tentativas\n    }\n  }\n} catch (e) {\n  contexto = null; // Erro ou não existe\n}\n\nreturn {\n  json: {\n    chatId: chatId,\n    message: mensagemAtual,\n    tem_contexto: contexto !== null,\n    contexto_anterior: contexto,\n    // Informação para o agente\n    prompt_contexto: contexto \n      ? `\\n\\n## CONTEXTO DA CONVERSA ANTERIOR\\n\\nO usuário já forneceu:\\n${JSON.stringify(contexto.dados_parciais, null, 2)}\\n\\nCampos faltantes: ${contexto.campos_faltantes.join(', ')}\\n\\nMensagem anterior: \"${contexto.mensagem_anterior}\"\\n\\nAgora o usuário disse: \"${mensagemAtual}\"\\n\\n**IMPORTANTE:** Combine as informações anteriores com a nova mensagem.`\n      : ''\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -5360,
+        624
+      ],
+      "id": "941d3981-beaa-45af-a54e-58669cfc7da6",
+      "name": "Buscar Contexto Redis"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "key": "={{ $('Campos principais').item.json.chatId }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        -5136,
+        624
+      ],
+      "id": "7f6b3268-5735-4a43-9947-b8cc6b3fb1ed",
+      "name": "Redis1",
+      "credentials": {
+        "redis": {
+          "id": "PLACEHOLDER_REDIS",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Captura o chatId vindo do nó de envio da Evolution API\n// O print d5141d mostra que o dado está em: data.key.remoteJid\nconst item = $input.item.json;\n\nlet chatId = \"\";\n\nif (item.data && item.data.key && item.data.key.remoteJid) {\n  // Caminho direto do output da Evolution API\n  chatId = item.data.key.remoteJid;\n} else if (item.number) {\n  // Caso venha do formato simplificado do nó anterior\n  chatId = item.number;\n}\n\n// 2. Validação para evitar que o Redis tente deletar uma chave vazia (causando erro)\nif (!chatId) {\n  return {\n    json: {\n      skip: true,\n      reason: \"ChatId não encontrado no output anterior\"\n    }\n  };\n}\n\n// 3. Retorno formatado para o comando de delete no Redis\nreturn {\n  json: {\n    redis_key: `ctx_${chatId}`,\n    redis_action: 'delete',\n    chatId: chatId\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        -128
+      ],
+      "id": "034aa2a3-e81e-476c-8269-2e7f7c146b5a",
+      "name": "Limpar Contexto Redis"
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "key": "={{ $json.redis_key }}"
+      },
+      "type": "n8n-nodes-base.redis",
+      "typeVersion": 1,
+      "position": [
+        1280,
+        -128
+      ],
+      "id": "471b3319-6ab3-4a60-9b8f-4decdc0999a6",
+      "name": "delete",
+      "credentials": {
+        "redis": {
+          "id": "PLACEHOLDER_REDIS",
+          "name": "Redis account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        384,
+        -128
+      ],
+      "id": "85e9614f-f7fd-41d7-8a6b-ea388ca51a00",
+      "name": "Merge1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "12a2f00b-a289-416a-bafc-68ce9653c53f",
+              "name": "chatId",
+              "value": "={{ $('Webhook').item.json.body.data.key.remoteJid }}",
+              "type": "string"
+            },
+            {
+              "id": "a798ffce-a64b-41f0-b6b1-981e4ff0ddee",
+              "name": "pushName",
+              "value": "={{ $('Webhook').item.json.body.data.pushName }}",
+              "type": "string"
+            },
+            {
+              "id": "37ee7bd8-a325-4408-86f8-8d9a3067ed06",
+              "name": "payload_id",
+              "value": "={{ $('Webhook').item.json.body.payload.id }}",
+              "type": "string"
+            },
+            {
+              "id": "c80272bf-4ad7-498b-a76f-64df1b61526b",
+              "name": "event",
+              "value": "={{ $('Webhook').item.json.body.event }}",
+              "type": "string"
+            },
+            {
+              "id": "d9c920df-f5be-45fa-b14a-53b1dec710ab",
+              "name": "message",
+              "value": "={{ $('Webhook').item.json.body.payload.body }}",
+              "type": "string"
+            },
+            {
+              "id": "5e54873f-3dc5-4459-8e81-194b376beb98",
+              "name": "tipo",
+              "value": "={{ $('Webhook').item.json.body.data.message.imageMessage.mimetype }}",
+              "type": "string"
+            },
+            {
+              "id": "858cdc25-7a5c-4f28-b4af-7a877e49a1e5",
+              "name": "url",
+              "value": "=",
+              "type": "string"
+            },
+            {
+              "id": "8b04f36a-60b3-4a8f-be05-eb5223c2f1cc",
+              "name": "audio",
+              "value": "={{ $('Webhook').item.json.body.payload._data.Message.audioMessage.mimetype }}",
+              "type": "string"
+            },
+            {
+              "id": "8d99b4ac-cd13-44f9-bd70-1b57e992bd42",
+              "name": "image",
+              "value": "={{ $('Webhook').item.json.body.data.message.imageMessage.url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -5584,
+        624
+      ],
+      "id": "54e4d6b6-001b-4928-a05f-1bcbac4fd1a2",
+      "name": "Campos principais"
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "minha-instancia",
+        "remoteJid": "chat id",
+        "messageText": "Erro",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -3344,
+        240
+      ],
+      "id": "0d976de1-f01d-4a6d-b921-c7b0f2ef0fca",
+      "name": "Enviar texto",
+      "credentials": {
+        "evolutionApi": {
+          "id": "PLACEHOLDER_EVOLUTION",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "remoteJid": "chat id",
+        "messageText": "mensagem",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        464
+      ],
+      "id": "2bbbab77-7444-4374-be61-334e6d650428",
+      "name": "texto de correçao",
+      "credentials": {
+        "evolutionApi": {
+          "id": "PLACEHOLDER_EVOLUTION",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "remoteJid": "chat id",
+        "messageText": "Erro",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -1872,
+        576
+      ],
+      "id": "955a4c97-e6a6-4871-bd45-aa61c6600110",
+      "name": "Erro",
+      "credentials": {
+        "evolutionApi": {
+          "id": "PLACEHOLDER_EVOLUTION",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "instanceName": "minha-instancia",
+        "remoteJid": "={{ $json.number }}",
+        "messageText": "={{ $json.text }}",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -128
+      ],
+      "id": "b6ec1e59-973d-4893-9dc6-e578b009a1d1",
+      "name": "Enviar texto1",
+      "credentials": {
+        "evolutionApi": {
+          "id": "PLACEHOLDER_EVOLUTION",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "remoteJid": "chat id ",
+        "messageText": "mensagem",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        384,
+        144
+      ],
+      "id": "23d55ef7-b006-46a7-b2a2-ada8a75ad560",
+      "name": "Enviar texto2",
+      "credentials": {
+        "evolutionApi": {
+          "id": "PLACEHOLDER_EVOLUTION",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "remoteJid": "chat id",
+        "messageText": "mensagem",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        384,
+        336
+      ],
+      "id": "f87d051c-8e8c-4867-8abd-8e94e098bdd1",
+      "name": "Enviar texto3",
+      "credentials": {
+        "evolutionApi": {
+          "id": "PLACEHOLDER_EVOLUTION",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "remoteJid": "chat id",
+        "messageText": "mensagem",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        384,
+        528
+      ],
+      "id": "f8738c56-03ef-488e-a380-3837e5917e04",
+      "name": "Enviar texto4",
+      "credentials": {
+        "evolutionApi": {
+          "id": "PLACEHOLDER_EVOLUTION",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "remoteJid": "chat id",
+        "messageText": "mensagem",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        160,
+        720
+      ],
+      "id": "9b170e70-fb76-4ebb-a752-838e7acdb198",
+      "name": "Enviar texto5",
+      "credentials": {
+        "evolutionApi": {
+          "id": "PLACEHOLDER_EVOLUTION",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "messages-api",
+        "remoteJid": "chat id",
+        "messageText": "mensagem",
+        "options_message": {}
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        160,
+        1024
+      ],
+      "id": "22e978ba-9da5-4473-8c6a-490fd78b6234",
+      "name": "Enviar texto6",
+      "credentials": {
+        "evolutionApi": {
+          "id": "PLACEHOLDER_EVOLUTION",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "get-media-base64",
+        "instanceName": "minha-instancia",
+        "messageId": "={{ $('Webhook').item.json.body.data.key.id }}"
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -4464,
+        288
+      ],
+      "id": "1c8c7b59-35ec-4129-beb6-63b6b698620e",
+      "name": "Obter m dia em base64",
+      "credentials": {
+        "evolutionApi": {
+          "id": "PLACEHOLDER_EVOLUTION",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "chat-api",
+        "operation": "get-media-base64",
+        "instanceName": "minha-instancia",
+        "messageId": "={{ $('Webhook').item.json.body.data.key.id }}",
+        "convertToMp4": true
+      },
+      "type": "n8n-nodes-evolution-api.evolutionApi",
+      "typeVersion": 1,
+      "position": [
+        -4016,
+        912
+      ],
+      "id": "4161cd31-e41f-484b-a261-0fa3e5f05ec3",
+      "name": "base 64 audio",
+      "credentials": {
+        "evolutionApi": {
+          "id": "PLACEHOLDER_EVOLUTION",
+          "name": "Evolution account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.base64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -3792,
+        912
+      ],
+      "id": "c6e63ebf-e289-4e2e-9a03-ec165086ee05",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data.base64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        -4240,
+        288
+      ],
+      "id": "672bed27-2bf9-4101-bcaf-72848e70a5c7",
+      "name": "Convert to File1"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Consulta usuarios",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Obter m dia em base64",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Listar Mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "base 64 audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Puxar Mensagens",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Operation, do nothing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Redis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Listar Mensagens": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Puxar Mensagens": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Separador": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Separador",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "Erro",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Switch2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch2": {
+      "main": [
+        [
+          {
+            "node": "Registro Valor",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Consulta",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Correção",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registro Valor": {
+      "main": [
+        [
+          {
+            "node": "Parse Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consulta": {
+      "main": [
+        [
+          {
+            "node": "texto de correçao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Registra usuarios",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Campos principais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registra usuarios": {
+      "main": [
+        [
+          {
+            "node": "Campos principais",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Consulta usuarios": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Separador",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "Separador",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Buscar Categorias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "create_transacao": {
+      "ai_tool": [
+        [
+          {
+            "node": "Registro Valor",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get Usuarios": {
+      "ai_tool": [
+        [
+          {
+            "node": "Registro Valor",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a row in Supabase": {
+      "ai_tool": [
+        [
+          {
+            "node": "Consulta",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many rows in Supabase": {
+      "ai_tool": [
+        [
+          {
+            "node": "Consulta",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Correção": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get Gasto Fixo": {
+      "ai_tool": [
+        [
+          {
+            "node": "Consulta",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete a row in Supabase": {
+      "ai_tool": [
+        [
+          {
+            "node": "Correção",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a row in Supabase": {
+      "ai_tool": [
+        [
+          {
+            "node": "Correção",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row in Supabase": {
+      "ai_tool": [
+        [
+          {
+            "node": "Correção",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Registro Valor",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Correção",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Consulta",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "view_variancia_orcamentaria": {
+      "ai_tool": [
+        [
+          {
+            "node": "Consulta",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "view_composicao_gastos_mensal": {
+      "ai_tool": [
+        [
+          {
+            "node": "Consulta",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "view_ticket_medio_por_categoria": {
+      "ai_tool": [
+        [
+          {
+            "node": "Consulta",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "view_saldo_liquido_mensal": {
+      "ai_tool": [
+        [
+          {
+            "node": "Consulta",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "view_gastos_fixos_variaveis": {
+      "ai_tool": [
+        [
+          {
+            "node": "Consulta",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "view_taxa_poupanca_mensal": {
+      "ai_tool": [
+        [
+          {
+            "node": "Consulta",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enviar texto6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory1": {
+      "ai_memory": [
+        [
+          {
+            "node": "Registro Valor",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_categorias": {
+      "ai_tool": [
+        [
+          {
+            "node": "Registro Valor",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Create a row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript5",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a row": {
+      "main": [
+        [
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript5": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript6": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript7": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatar Resposta Sucesso": {
+      "main": [
+        [
+          {
+            "node": "Enviar texto1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Categorias": {
+      "main": [
+        [
+          {
+            "node": "Formatar Categorias",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatar Categorias": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Parse Resposta": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge1",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Salvar Contexto": {
+      "main": [
+        [
+          {
+            "node": "Redis Set Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar Contexto Redis": {
+      "main": [
+        [
+          {
+            "node": "Redis1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Redis1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limpar Contexto Redis": {
+      "main": [
+        [
+          {
+            "node": "delete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge1": {
+      "main": [
+        [
+          {
+            "node": "Formatar Resposta Sucesso",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Campos principais": {
+      "main": [
+        [
+          {
+            "node": "Buscar Contexto Redis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar texto1": {
+      "main": [
+        [
+          {
+            "node": "Limpar Contexto Redis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar texto2": {
+      "main": [
+        [
+          {
+            "node": "Salvar Contexto",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enviar texto6": {
+      "main": [
+        [
+          {
+            "node": "No Operation, do nothing1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obter m dia em base64": {
+      "main": [
+        [
+          {
+            "node": "Convert to File1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "base 64 audio": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File1": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
