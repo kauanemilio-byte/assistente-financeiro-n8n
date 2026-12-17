@@ -4,8 +4,8 @@
 -- Inferido dos nós do workflow (tabelas, colunas, filtros e views).
 -- O que o fluxo realmente lê ou grava está comentado como "observado".
 -- RLS, trigger, tabela de orçamento e colunas sem fieldId são sugestão.
--- O texto original pedia RLS com auth.uid() = usuario_id e um trigger de
--- gastos fixos, sem trazer o SQL.
+-- O RLS com auth.uid() = usuario_id e o trigger de gastos fixos seguem o
+-- desenho previsto para o projeto.
 -- Feito para um banco vazio. Não apaga dados.
 -- =============================================================================
 

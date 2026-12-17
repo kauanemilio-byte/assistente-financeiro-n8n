@@ -10,7 +10,7 @@ Projeto pessoal de Kauan Emilio Castilho Pessanha. A pessoa manda um gasto ou um
 4. Um agente classifica a intenção em registro, consulta ou correção.
 5. No registro, outro agente extrai tipo, valor, categoria e data. A consulta lê transações, gastos fixos e views. A correção atualiza ou apaga um lançamento e grava um log.
 6. O Redis é o lugar previsto para o estado da conversa entre uma pergunta e a resposta seguinte. Os agentes de separação e de registro também usam a memória de janela do n8n.
-7. A resposta volta pela Evolution API. Um painel no Lovable era a visualização. O endereço do painel não está neste repositório.
+7. A resposta volta pela Evolution API. Os dados ficam disponíveis para consulta em um painel web, que não faz parte deste repositório.
 
 ## Arquitetura
 
@@ -48,7 +48,7 @@ flowchart TD
 - Google Gemini 2.5 Flash, na transcrição, na leitura de imagem e nos agentes
 - Supabase (PostgreSQL): `usuarios`, `transacoes`, `categorias`, `gastos_fixos`, `logs_acoes` e views de resumo
 - Redis, na fila de texto e no contexto da conversa
-- Lovable, no painel, fora deste repositório
+- Lovable, no painel web (fora deste repositório)
 
 ## Arquivos
 
@@ -76,20 +76,18 @@ flowchart TD
 ## Limites
 
 - Projeto pessoal, sem métricas de uso medidas.
-- `sql/schema.sql` foi inferido do fluxo. O SQL do banco não estava no export.
+- `sql/schema.sql` foi reconstruído a partir do fluxo, porque o SQL original do banco não faz parte do export.
 - O separador também aceita a intenção "Análises Preditivas", e o switch não tem ramo para ela.
 - Vários nós de envio da Evolution estão com texto fixo (`chat id`, `mensagem`, `Erro`). O envio que usa o número e o texto calculados é a confirmação de registro (`Enviar texto1`).
-- O ramo de texto compara o campo `tipo` com `text`. No export, `tipo` recebe o mimetype da imagem (`image/jpeg`). O áudio lê outro formato de payload (`payload._data`).
+- O ramo de texto compara o campo `tipo` com `text`. No fluxo, `tipo` recebe o mimetype da imagem (`image/jpeg`). O áudio lê outro formato de payload (`payload._data`).
 - O agente de registro tem uma tool que insere em `transacoes`, e o fluxo insere de novo quando o status volta `completo`.
 - O nó `Salvar Contexto` contém um trecho de outro fluxo (WAHA), com o id de credencial trocado por `PLACEHOLDER_WAHA`. O Redis Set desse caminho grava `=`.
 - As queries das views interpolam `usuario_id` no SQL.
 - Se a credencial do Supabase for a service role, o RLS não se aplica a esse caminho.
-- Não há testes automatizados. O painel Lovable não está neste repositório.
+- Não há testes automatizados. O painel web não está neste repositório.
 
 ## Uso de IA
 
 Em execução, o fluxo chama o Google Gemini para transcrever áudio, ler comprovante e conduzir os agentes de classificação, registro, consulta e correção. Os prompts estão no JSON.
 
-O export não separa o que foi escrito à mão do que teve apoio de um modelo na montagem do fluxo.
-
-`sql/schema.sql` não saiu do banco: foi reconstruído das tabelas, colunas e views citadas nos nós. A retirada dos identificadores de credencial e da instância n8n, neste repositório, foi feita com apoio de IA.
+O fluxo foi construído com apoio de ferramentas de IA e revisado pelo autor. O esquema em `sql/schema.sql` foi reconstruído a partir das tabelas, colunas e views citadas nos nós, e a remoção de credenciais e identificadores da instância do n8n também contou com apoio de IA.
